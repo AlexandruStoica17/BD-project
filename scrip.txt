@@ -1,0 +1,90 @@
+1.
+--PK
+testare duplicat cheie primara
+INSERT INTO Persoana (id_p, nume, email, adresa) VALUES (1, 'Alice', 'alice@example.com', 'Strada Noua');
+stergere cheie primara
+DELETE FROM Persoana WHERE id_p = 1;
+--FK
+modificare cheie straina
+UPDATE Contract_j SET id_client = 100 WHERE id_cj = 1;
+stergere cheie primara legata de cheie straina
+DELETE FROM Persoana WHERE id_p = 1;
+2.
+--Check
+a)
+INSERT INTO Contract_j (id_cj, data, obiect, nr_pagini, id_client, id_avocat, tva, onorar)
+VALUES (102, '15-Jan-2022', 'Test', 5, 1, 2, 19, 100000);
+b)
+UPDATE Contract_j SET onorar = 5 WHERE id_cj = 1;
+7.
+a)
+insert into Contract_m (id_cm, data, functie, salar_baza, comision, id_angajat)
+values (80, to_date('01-SEP-2023', 'DD-MON-YYYY'), 'avocat', 10000, 12.5, 13);
+b)
+delete from Contract_j
+where data < add_months(to_date('01-SEP-2023', 'DD-MON-YYYY'), -12) 
+and id_cj not in (select id_cj from Rata);
+c) 
+update Contract_m
+set salar_baza = salar_baza * 1.02
+where functie = 'avocat' 
+and extract(year from SYSDATE) - extract(year from data) > 5;
+8.
+create table Exceptii (
+    id_cj NUMBER,
+    id_r NUMBER,
+    data DATE,
+    suma NUMBER,
+    natura_exceptiei VARCHAR2(100))
+
+create or replace procedure AdaugaExceptii as
+begin
+    for rate_rec in (select r.*, cj.data AS data_contract, cj.onorar  from Rata r
+                     join Contract_j cj on r.id_cj = cj.id_cj) 
+    loop
+        if rate_rec.data <= rate_rec.data_contract or rate_rec.suma > rate_rec.onorar then
+            insert into Exceptii (id_cj, id_r, data, suma, natura_exceptiei)
+            values (rate_rec.id_cj, rate_rec.id_r, rate_rec.data, rate_rec.suma, 'Data nu este ulterioară sau suma depășește valoarea contractului');
+        end if;
+    end loop;
+    commit;
+end;
+
+BEGIN
+  AdaugaExceptii;
+END;
+9.
+a)
+
+UPDATE Contract_m SET salar_baza = salar_baza * 1.05 WHERE functie = 'avocat';
+UPDATE Contract_m SET salar_baza = salar_baza * 0.95 WHERE functie = 'avocat';
+
+b)
+
+CREATE VIEW Clienti_Vasile_Andrei AS 
+SELECT id_client, b.nume nume_client, b.email, b.adresa, id_cj, data, obiect,
+ onorar, nr_pagini
+FROM Persoana a, Contract_j c, Persoana b
+WHERE a.nume = 'Andrei Vasile' AND
+ c.id_avocat = a.id_p AND
+ b.id_p = c.id_client; 
+
+create or replace trigger add_view
+instead of insert
+on Clienti_Vasile_Andrei
+for each row
+declare
+    v_id_client Clienti_Vasile_Andrei.id_client%TYPE;
+    v_nume_client Clienti_Vasile_Andrei.nume_client%TYPE;
+   begin
+       v_id_client := :NEW.id_client;
+    v_nume_client := :NEW.nume_client;
+        insert into Persoana(id_p, nume, email, adresa)
+    values(v_id_client, v_nume_client, 'ionpop@mail.com', 'Strada Avram Iancu');
+    end;
+
+INSERT INTO Clienti_Vasile_Andrei (id_client, nume_client, email, adresa, id_cj, data, obiect, onorar, nr_pagini)
+VALUES (100, 'Test Client', 'test@example.com', 'Strada Test', 1, '15-Jan-2022', 'Test Obiect', 500, 10);
+
+SELECT * FROM Clienti_Vasile_Andrei;
+

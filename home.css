@@ -1,0 +1,80 @@
+/* Stiluri generale */
+body {
+  background-color: #f0f0f0;
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+header {
+  text-align: center;
+  padding: 20px 0;
+  background-color: #fff;
+  position: relative;
+}
+
+h1 {
+  display: inline-block;
+}
+
+img#logo {
+  position: absolute;
+  top: 50%;
+  right: 50px;
+  transform: translateY(-50%);
+  width: 70px;
+  border-radius: 10px;
+}
+
+/* Stiluri pentru meniu */
+nav {
+  width: 150px;
+  background-color: #ccc;
+  padding: 20px;
+  float: left;
+  height: 100vh;
+}
+
+nav ul {
+  list-style-type: none;
+  padding: 0;
+}
+
+nav li {
+  margin-bottom: 10px;
+}
+
+nav a {
+  display: block;
+  background-color: #333;
+  color: #fff;
+  text-decoration: none;
+  padding: 10px;
+  border-radius: 5px;
+  text-align: center;
+  transition: background-color 0.3s ease;
+}
+
+nav a:hover {
+  background-color: #555;
+}
+
+/* Restul stilurilor tale */
+
+/* Stiluri pentru conținutul de căutare */
+#content-container {
+    max-width: 600px; /* Ajustează lățimea maximă a conținutului */
+    margin: 50px auto; /* Centrează containerul pe pagină */
+    padding: 20px;
+    background-color: #f9f9f9; /* Schimbă culoarea fundalului */
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    text-align: center; /* Centrează textul în conținut */
+}
+
+/* Stiluri pentru formular */
+#content-container form,
+#content-container button {
+    margin: 10px auto; /* Centrează formularul și butonul */
+    display: block; /* Face ca butonul să ocupe tot spațiul disponibil pe lățime */
+    width: 200px; /* Ajustează lățimea butonului */
+}

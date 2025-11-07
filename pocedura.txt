@@ -1,0 +1,11 @@
+DELIMITER //
+
+CREATE PROCEDURE ContracteComision()
+BEGIN
+    SELECT *
+    FROM Contract_m
+    WHERE comision = 40 
+    ORDER BY salar_baza DESC;
+END //
+
+DELIMITER ;
